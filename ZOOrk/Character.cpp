@@ -4,6 +4,7 @@
 
 #include "Character.h"
 #include <iostream>
+#include "StatusEffect.h"
 
 Character::Character(const std::string &n, const std::string &d) : GameObject(n, d) {}
 
@@ -29,4 +30,16 @@ std::shared_ptr<Item> Character::findItem(const std::string& itemName) {
         }
     }
     return nullptr;
+}
+
+bool Character::hasStatusEffect(StatusEffect::EffectType type) {
+    return activeEffects.find(type) != activeEffects.end();
+}
+
+void Character::addStatusEffect(StatusEffect::EffectType type) {
+    activeEffects.insert(type);
+}
+
+void Character::removeStatusEffect(StatusEffect::EffectType type) {
+    activeEffects.erase(type);
 }

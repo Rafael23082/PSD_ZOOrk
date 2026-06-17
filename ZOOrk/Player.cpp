@@ -13,3 +13,15 @@ void Player::setCurrentRoom(Room* room) {
 Room* Player::getCurrentRoom() const {
     return currentRoom;
 }
+
+void Player::setEquippedItem(std::shared_ptr<Item> item) {
+    equippedItem = item;
+}
+
+std::shared_ptr<Item> Player::getActiveEquipment() {
+    return equippedItem;
+}
+
+bool Player::hasActiveEquipment() {
+    return equippedItem != nullptr;
+}

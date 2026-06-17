@@ -5,6 +5,7 @@
 #include "Door.h"
 #include "Player.h"
 #include <memory>
+#include "EquippableItem.h"
 
 std::shared_ptr<Room> GameLoader::loadGame(std::shared_ptr<GameState> gameState) {
     initRooms();
@@ -57,7 +58,8 @@ void GameLoader::initRooms() {
     roomRegistry["library"] = std::make_shared<Room>(
         "library",
         "Towering bookshelves disappear into pitch blackness. A single emergency light flickers weakly\n"
-        "above a reading table holding a yearbook. A collapsed shelf has exposed a hidden digital wall safe.\n"
+        "above a reading table holding a yearbook, casting a dim glow over a shimmering feather-cape\n"
+        "draped across the back of a chair. A collapsed shelf has exposed a hidden digital wall safe.\n"
         "A chemistry textbook rests on a nearby desk.\n"
         "==> EXITS: EAST to the band room, SOUTH to the computer lab.\n"
     );
@@ -242,6 +244,15 @@ void GameLoader::initItems() {
     roomRegistry["library"]->addItem(std::make_shared<Item>("chemistry-textbook", "A textbook detailing explosive thermite formulations.", true));
     roomRegistry["library"]->addItem(std::make_shared<Item>("yearbook", "The 1998 school yearbook. Several portraits are defaced.", true));
 
+    auto featherCape = std::make_shared<EquippableItem>(
+        "feather-cape",
+        "A shimmering cloak of iridescent feathers that feels completely weightless.",
+        StatusEffect::EffectType::FLYING,
+        "You drape the cape over your shoulders. Gravity loses its grip on you as your feet lift off the floor!",
+        "You unfasten the cape. Gravity reasserts itself, bringing you gently back down to solid ground."
+    );
+    roomRegistry["library"]->addItem(featherCape);
+
     std::shared_ptr<Item> magnesium = std::make_shared<Item>("magnesium", "A glass jar filled with dangerous, highly reactive magnesium powder.", true);
     auto safe = std::make_shared<Item>("safe", "A digital wall safe concealed behind a collapsed shelf. It requires a code.");
     safe->addItem(magnesium);
@@ -343,7 +354,24 @@ void GameLoader::initItems() {
     chemicalCage->addItem(solvent);
     roomRegistry["chem_storage"]->addItem(chemicalCage);
 
-    roomRegistry["principals_office"]->addItem(std::make_shared<Item>("lighter", "A vintage metal Zippo lighter. Filled and functional.", true));
+    auto lighter = std::make_shared<EquippableItem>(
+        "lighter", 
+        "A vintage metal Zippo lighter. Filled and functional.",
+        StatusEffect::EffectType::ILLUMINATING,
+        "You flick open the Zippo and tuck it securely into your breast pocket.",
+        "You slide the cool metal casing of the lighter back out of your pocket."
+    );
+
+    lighter->setTakeGuard([](Player* player) {
+        if (!player->hasStatusEffect(StatusEffect::EffectType::FLYING)) {
+            std::cout << "The vintage lighter is resting on the oak desk hovering near the ceiling skylight.\n"
+                    << "You jump from the floor, but it's completely out of physical reach. You need to fly up.\n\n";
+            return false;
+        }
+        return true;
+    });
+
+    roomRegistry["principals_office"]->addItem(lighter);
     roomRegistry["principals_office"]->addItem(std::make_shared<Item>("tape-recorder", "A tape deck holding a final warning message: 'Run.'"));
 
     roomRegistry["detention_room"]->addItem(std::make_shared<Item>("graffiti", "Desks carved with chilling names: 'ERIC WAS HERE', 'DON'T GO BELOW'."));

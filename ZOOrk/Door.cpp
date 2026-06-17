@@ -9,7 +9,6 @@ std::shared_ptr<Item> Door::getRequiredItem(){
 }
 
 bool Door::attemptUnlock(std::shared_ptr<Item> playerItem) {
-
     if (!gameState->powerRestored) {
         std::cout << "The electronic lock has no power.\n\n";
         return false;
@@ -32,15 +31,7 @@ void Door::createDoor(Room* from, Room* to, const std::string& direction, const 
     from->addPassage(direction, door);
 
     if (bidirectional) {
-        auto reverseDoor = std::make_shared<Door>(
-            name,
-            description,
-            to,
-            from,
-            keyItem,
-            gameState,
-            locked
-        );
+        auto reverseDoor = std::make_shared<Door>(name, description, to, from, keyItem, gameState, locked);
 
         to->addPassage(oppositeDirection(direction), reverseDoor);
     }

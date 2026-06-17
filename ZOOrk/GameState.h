@@ -10,6 +10,4 @@ class GameState {
         bool trapCrafted = false;
 
         bool grueBaited = false;
-
-        std::string equippedItem = "none";
 };

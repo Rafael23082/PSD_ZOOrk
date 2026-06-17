@@ -8,6 +8,7 @@
 #include "Character.h"
 #include "Location.h"
 #include "NullRoom.h"
+#include "StatusEffect.h"
 
 class Character;
 class Room;
@@ -30,9 +31,16 @@ class Player : public Character {
 
         Player &operator=(const Player &) = delete;
 
+        void setEquippedItem(std::shared_ptr<Item> item);
+    
+        std::shared_ptr<Item> getActiveEquipment();
+
+        bool hasActiveEquipment();
+
     private:
         static Player *playerInstance;
         Room* currentRoom;
+        std::shared_ptr<Item> equippedItem = nullptr;
 
         Player() : Character("You", "You are a person, alike in dignity to any other, but uniquely you."),
                 currentRoom(new NullRoom()) {}

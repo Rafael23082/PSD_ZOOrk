@@ -15,6 +15,7 @@
 #include <functional>
 #include "GameState.h"
 #include "Character.h"
+#include <functional>
 
 class Player;
 
@@ -22,37 +23,33 @@ class Item : public GameObject {
     public:
         using ReactionCallback = std::function<void(GameState&, Player*)>;
 
-        Item(const std::string &, const std::string &, const bool & = false);
-
-        Item(const std::string &, const std::string &, std::shared_ptr<Command>, const bool & = false);
+        Item(const std::string &, const std::string &, const bool & = false, const bool & = false);
+        Item(const std::string &, const std::string &, std::shared_ptr<Command>, const bool & = false, const bool & = false);
 
         virtual void use();
-
         void setUseCommand(std::shared_ptr<Command>);
         
         void addItem(std::shared_ptr<Item>);
-
         void clearContents();
-
         std::vector<std::shared_ptr<Item>> getContents();
 
-        void addTag(const std::string&);
-        
-        void removeTag(const std::string&);
-        
-        bool hasTag(const std::string&);
+        bool isTakeable();
+        bool isEquippable();
 
         void registerReaction(const std::string&, ReactionCallback);
-
         bool canReactWith(const std::string&);
-
         void react(const std::string&, GameState&, Player*);
+
+        void setTakeGuard(std::function<bool(Player*)> guard);
+        bool canPlayerTake(Player* player);
 
     protected:
         std::shared_ptr<Command> useCommand;
         std::vector<std::shared_ptr<Item>> contents;
-        std::unordered_set<std::string> tags;
         std::unordered_map<std::string, ReactionCallback> reactions;
+        bool takeable;
+        bool equippable;
+        std::function<bool(Player*)> takeGuard = nullptr;
 };
 
 #endif //ZOORK_ITEM_H

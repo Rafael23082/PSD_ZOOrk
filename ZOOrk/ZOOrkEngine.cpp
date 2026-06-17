@@ -9,6 +9,7 @@
 #include "Door.h"
 #include <memory>
 #include "NPC.h"
+#include "EquippableItem.h"
 
 ZOOrkEngine::ZOOrkEngine(std::shared_ptr<Room> start, std::shared_ptr<GameState> gameState) {
     player = Player::instance();
@@ -98,7 +99,7 @@ void ZOOrkEngine::handleGoCommand(std::vector<std::string> arguments) {
 
     Room* nextRoom = passage->getTo();
     if (nextRoom->getName() == "dark_crawlspace" || nextRoom->getName() == "grue_lair") {
-        if (gameState->equippedItem != "lighter") {
+        if (!player->hasStatusEffect(StatusEffect::EffectType::ILLUMINATING)) {
             triggerLoss("darkness");
             return;
         }
@@ -107,7 +108,6 @@ void ZOOrkEngine::handleGoCommand(std::vector<std::string> arguments) {
     if (nextRoom->getName() == "grue_lair") {
         if (!gameState->trapCrafted) {
             std::cout << "----------------------------------------------------------------------\n"
-                    << "The intense glare of your " << gameState->equippedItem << " cuts through the oily black air.\n"
                     << "In the center of the room, a massive, shifting mass of razor-sharp shadows\n"
                     << "hisses and recoils from the heat. It glares at you from the dark corners.\n\n"
                     << "It won't strike as long as your light stays bright, but you realize with horror:\n"
@@ -179,8 +179,7 @@ void ZOOrkEngine::handleTakeCommand(std::vector<std::string> arguments) {
         return;
     }
 
-    if (!item->hasTag("takeable")) {
-        std::cout << "It's firmly attached to the surroundings.\n\n";
+    if (!item->canPlayerTake(player)) {
         return;
     }
 
@@ -335,8 +334,7 @@ void ZOOrkEngine::handleGrueInteraction(const std::string& itemName) {
             return;
         }
 
-        std::cout << "======================================================================\n"
-                  << "You step forward, extending the vintage Zippo toward the feast.\n"
+        std::cout << "You step forward, extending the vintage Zippo toward the feast.\n"
                   << "The open flame touches the exposed chemical slurry sticking out of the meat.\n\n"
                   << "Instantly, the magnesium catches. A blinding, roaring pillar of white-hot\n"
                   << "chemical fury erupts in the center of the subterranean room, burning at thousands\n"
@@ -344,7 +342,7 @@ void ZOOrkEngine::handleGrueInteraction(const std::string& itemName) {
                   << "The Grue screeches a deafening, metallic wail as the shadows are permanently\n"
                   << "vaporized by the intense heat and light. The oppressive weight lifts from the air.\n"
                   << "The school is finally safe.\n"
-                  << "======================================================================\n\n"
+                  << "======================================================================\n"
                   << "            CONGRATULATIONS! YOU HAVE ESCAPED THE DARKNESS!            \n"
                   << "======================================================================\n\n";
 
@@ -404,18 +402,32 @@ void ZOOrkEngine::handleEquipCommand(std::vector<std::string> arguments) {
         return;
     }
 
-    if (itemName != "lighter" && itemName != "thermite-bait") {
+    if (!item->isEquippable()) {
         std::cout << "You can't hold the " << itemName << " ready. It's better left in your pack.\n\n";
         return;
     }
 
-    gameState->equippedItem = itemName;
-    
-    if (itemName == "lighter") {
-        std::cout << "You flick the vintage Zippo. A steady, amber flame sparks upward,\n"
-                  << "illuminating your immediate surroundings with a fragile warmth.\n";
+    auto equippableItem = std::dynamic_pointer_cast<EquippableItem>(item);
+    if (!equippableItem) {
+        std::cout << "The " << itemName << " cannot be equipped.\n\n";
+        return;
     }
-    std::cout << "==> You have equipped: " << itemName << "\n\n";
+
+    if (equippableItem->isEquipped()) {
+        std::cout << "You already have the " << itemName << " equipped!\n\n";
+        return;
+    }
+
+    if (player->hasActiveEquipment()) {
+        auto oldItem = std::dynamic_pointer_cast<EquippableItem>(player->getActiveEquipment());
+        if (oldItem) {
+            std::cout << "(Unequipping " << oldItem->getName() << " to make room...)\n";
+            oldItem->unequip(*gameState, player);
+        }
+    }
+
+    equippableItem->equip(*gameState, player);
+    player->setEquippedItem(equippableItem);
 }
 
 void ZOOrkEngine::handleUnequipCommand(std::vector<std::string> arguments) {
@@ -423,28 +435,24 @@ void ZOOrkEngine::handleUnequipCommand(std::vector<std::string> arguments) {
         return;
     }
 
-    if (gameState->equippedItem == "none") {
-        std::cout << "You aren't holding or equipping anything right now.\n\n";
+    std::string itemName = arguments[0];
+
+    if (!player->hasActiveEquipment()) {
+        std::cout << "You aren't equipping anything right now.\n\n";
         return;
     }
 
-    std::string currentItem = gameState->equippedItem;
-    Room* currentRoom = player->getCurrentRoom();
-
-    if (currentItem == "lighter") {
-        if (currentRoom->getName() == "dark_crawlspace" || currentRoom->getName() == "grue_lair") {
-            triggerLoss("grue_attack");
-            return;
-        }
+    auto currentlyEquipped = player->getActiveEquipment();
+    if (currentlyEquipped->getName() != itemName) {
+        std::cout << "You don't have the " << itemName << " equipped.\n\n";
+        return;
     }
 
-    gameState->equippedItem = "none";
-
-    if (currentItem == "lighter") {
-        std::cout << "You snap the metallic cap of the Zippo shut. The small amber flame snaps\n"
-                  << "out with a distinctive click, burying the room back into cold shadows.\n";
-    } 
-    std::cout << "==> You have unequipped: " << currentItem << "\n\n";
+    auto equippableItem = std::dynamic_pointer_cast<EquippableItem>(currentlyEquipped);
+    if (equippableItem) {
+        equippableItem->unequip(*gameState, player);
+    }
+    player->setEquippedItem(nullptr);
 }
 
 void ZOOrkEngine::handleHelpCommand() {
