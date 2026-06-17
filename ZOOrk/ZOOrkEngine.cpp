@@ -23,8 +23,12 @@ void ZOOrkEngine::run() {
 
         std::string input;
         std::getline(std::cin, input);
-
         std::vector<std::string> words = tokenizeString(input);
+
+        if (words.empty()) {
+            continue;
+        }
+
         std::string command = words[0];
         std::vector<std::string> arguments(words.begin() + 1, words.end());
 
@@ -58,8 +62,20 @@ void ZOOrkEngine::run() {
     }
 }
 
+bool ZOOrkEngine::validateArguments(std::vector<std::string> args, std::string prompt) {
+    if (args.empty()) {
+        std::cout << prompt << "\n\n";
+        return false;
+    }
+    return true;
+}
+
 void ZOOrkEngine::handleGoCommand(std::vector<std::string> arguments) {
     std::string direction;
+
+    if (!validateArguments(arguments, "Where do you want to go?")){
+        return;
+    }
 
     if (arguments[0] == "n" || arguments[0] == "north") {
         direction = "north";
@@ -105,7 +121,7 @@ void ZOOrkEngine::handleGoCommand(std::vector<std::string> arguments) {
     Door* door = dynamic_cast<Door*>(passage.get());
     if (door) {
         if (door->getIsDoorLocked()) {
-            Item* item = player->findItem(door->getRequiredItem()->getName());
+            std::shared_ptr<Item> item = player->findItem(door->getRequiredItem()->getName());
 
             bool unlockSuccessful = door->attemptUnlock(item);
             if (!unlockSuccessful) return;
@@ -119,10 +135,7 @@ void ZOOrkEngine::handleGoCommand(std::vector<std::string> arguments) {
 void ZOOrkEngine::handleLookCommand(std::vector<std::string> arguments) {
     Room* currentRoom = player->getCurrentRoom();
 
-    if (arguments.empty()) {
-        std::cout << "\n[" << currentRoom->getName() << "]\n";
-        std::cout << currentRoom->getDescription() << "\n";
-        
+    if (!validateArguments(arguments, currentRoom->getDescription())){
         return;
     }else{
         std::string target = arguments[0];
@@ -135,7 +148,7 @@ void ZOOrkEngine::handleLookCommand(std::vector<std::string> arguments) {
             }
         }
 
-        Item* item = player->findItem(target);
+        std::shared_ptr<Item> item = player->findItem(target);
 
         if (item == nullptr){
             item = currentRoom->getItem(target);
@@ -152,15 +165,14 @@ void ZOOrkEngine::handleLookCommand(std::vector<std::string> arguments) {
 }
 
 void ZOOrkEngine::handleTakeCommand(std::vector<std::string> arguments) {
-    if (arguments.empty()){
-        std::cout << "What do you want to take?\n\n";
+    if (!validateArguments(arguments, "What do you want to take?")){
         return;
     }
 
     std::string target = arguments[0];
     Room* currentRoom = player->getCurrentRoom();
     
-    Item* item = currentRoom->getItem(target); 
+    std::shared_ptr<Item> item = currentRoom->getItem(target); 
 
     if (item == nullptr) {
         std::cout << "There is no " << target << " here.\n\n";
@@ -172,7 +184,7 @@ void ZOOrkEngine::handleTakeCommand(std::vector<std::string> arguments) {
         return;
     }
 
-    Item* takenItem = currentRoom->retrieveItem(target); 
+    std::shared_ptr<Item> takenItem = currentRoom->retrieveItem(target); 
     
     if (takenItem != nullptr) {
         player->addItem(takenItem);
@@ -182,14 +194,13 @@ void ZOOrkEngine::handleTakeCommand(std::vector<std::string> arguments) {
 }
 
 void ZOOrkEngine::handleDropCommand(std::vector<std::string> arguments) {
-    if (arguments.empty()){
-        std::cout << "What do you want to drop?\n";
+    if (!validateArguments(arguments, "What do you want to drop?")){
         return;
     }
 
     std::string target = arguments[0];
     Room* currentRoom = player->getCurrentRoom();
-    Item* droppedItem = player->removeItem(target);
+    std::shared_ptr<Item> droppedItem = player->removeItem(target);
 
     if (droppedItem == nullptr) {
         std::cout << "You don't have a " << target << ".\n\n";
@@ -204,19 +215,18 @@ void ZOOrkEngine::handleDropCommand(std::vector<std::string> arguments) {
 }
 
 void ZOOrkEngine::handleSearchCommand(std::vector<std::string> arguments){
-    if (arguments.empty()){
-        std::cout << "What do you want to search?\n\n";
+    if (!validateArguments(arguments, "What do you want to search?")){
         return;
     }
 
     std::string target = arguments[0];
 
     Room* currentRoom = player->getCurrentRoom();
-    Item* item = currentRoom->getItem(target);
+    std::shared_ptr<Item> item = currentRoom->getItem(target);
 
     if (item != nullptr){
         
-        std::vector<Item*> items = item->getContents();
+        std::vector<std::shared_ptr<Item>> items = item->getContents();
         if (items.empty()) {
             std::cout << "There is nothing inside the " << item->getName() << ".\n";
         } else {
@@ -229,7 +239,7 @@ void ZOOrkEngine::handleSearchCommand(std::vector<std::string> arguments){
             }
             std::cout << "Inside the " << item->getName() << " you find:\n";
 
-            for (Item* containedItem : items) {
+            for (std::shared_ptr<Item> containedItem : items) {
                 std::cout << "  - " << containedItem->getName() << "\n";
                 currentRoom->addItem(containedItem);
             }
@@ -242,8 +252,7 @@ void ZOOrkEngine::handleSearchCommand(std::vector<std::string> arguments){
 }
 
 void ZOOrkEngine::handleExamineCommand(std::vector<std::string> arguments){
-    if (arguments.empty()){
-        std::cout << "What do you want to examine?\n";
+    if (!validateArguments(arguments, "What do you want to examine?")){
         return;
     }
 
@@ -267,8 +276,7 @@ void ZOOrkEngine::handleExamineCommand(std::vector<std::string> arguments){
 }
 
 void ZOOrkEngine::handleAskCommand(std::vector<std::string> arguments){
-    if (arguments.empty()){
-        std::cout << "What do you want to ask?\n";
+    if (!validateArguments(arguments, "What do you want to ask?")){
         return;
     }
 
@@ -356,7 +364,7 @@ void ZOOrkEngine::handleUseCommand(std::vector<std::string> arguments) {
     std::string itemName = arguments[0];
     std::string targetName = arguments[2];
 
-    Item* item = player->findItem(itemName);
+    std::shared_ptr<Item> item = player->findItem(itemName);
     if (!item) {
         std::cout << "You don't have a " << itemName << ".\n\n";
         return;
@@ -369,7 +377,7 @@ void ZOOrkEngine::handleUseCommand(std::vector<std::string> arguments) {
         return;
     }
 
-    Item* target = currentRoom->getItem(targetName);
+    std::shared_ptr<Item> target = currentRoom->getItem(targetName);
     if (!target) {
         std::cout << "There is no " << targetName << " here.\n\n";
         return;
@@ -384,14 +392,13 @@ void ZOOrkEngine::handleUseCommand(std::vector<std::string> arguments) {
 }
 
 void ZOOrkEngine::handleEquipCommand(std::vector<std::string> arguments) {
-    if (arguments.empty()) {
-        std::cout << "Equip what? (Usage: equip <item>)\n\n";
+    if (!validateArguments(arguments, "What do you want to equip?")){
         return;
     }
 
     std::string itemName = arguments[0];
 
-    Item* item = player->findItem(itemName);
+    std::shared_ptr<Item> item = player->findItem(itemName);
     if (!item) {
         std::cout << "You don't have a " << itemName << " in your inventory.\n\n";
         return;
@@ -412,6 +419,10 @@ void ZOOrkEngine::handleEquipCommand(std::vector<std::string> arguments) {
 }
 
 void ZOOrkEngine::handleUnequipCommand(std::vector<std::string> arguments) {
+    if (!validateArguments(arguments, "What do you want to unequip?")){
+        return;
+    }
+
     if (gameState->equippedItem == "none") {
         std::cout << "You aren't holding or equipping anything right now.\n\n";
         return;

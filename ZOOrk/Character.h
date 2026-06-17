@@ -16,12 +16,12 @@ class Character : public GameObject {
 public:
     Character(const std::string &, const std::string &);
 
-    void addItem(Item*);
-    Item* removeItem(const std::string &);
-    Item* findItem(const std::string&);
+    void addItem(std::shared_ptr<Item>);
+    std::shared_ptr<Item> removeItem(const std::string &);
+    std::shared_ptr<Item> findItem(const std::string&);
 
 protected:
-    std::vector<Item*> inventory;
+    std::vector<std::shared_ptr<Item>> inventory;
 //    std::vector<std::string> tags;
 //    int health;
 //    int attack;

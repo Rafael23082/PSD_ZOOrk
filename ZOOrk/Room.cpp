@@ -33,14 +33,14 @@ std::shared_ptr<Passage> Room::getPassage(const std::string &direction) {
     }
 }
 
-void Room::addItem(Item* item){
+void Room::addItem(std::shared_ptr<Item> item){
     if (item != nullptr) {
         items.push_back(item);
     }
 }
 
-Item* Room::getItem(const std::string& itemName) {
-    for (Item* item : items) {
+std::shared_ptr<Item> Room::getItem(const std::string& itemName) {
+    for (std::shared_ptr<Item> item : items) {
         if (item->getName() == itemName) {
             return item;
         }
@@ -48,10 +48,10 @@ Item* Room::getItem(const std::string& itemName) {
     return nullptr; 
 }
 
-Item* Room::retrieveItem(const std::string& itemName) {
+std::shared_ptr<Item> Room::retrieveItem(const std::string& itemName) {
     for (auto it = items.begin(); it != items.end(); ++it) {
         if ((*it)->getName() == itemName) {
-            Item* foundItem = *it;
+            std::shared_ptr<Item> foundItem = *it;
             items.erase(it);
             return foundItem;
         }

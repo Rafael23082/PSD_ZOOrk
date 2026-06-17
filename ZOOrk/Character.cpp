@@ -7,14 +7,14 @@
 
 Character::Character(const std::string &n, const std::string &d) : GameObject(n, d) {}
 
-void Character::addItem(Item* item){
+void Character::addItem(std::shared_ptr<Item> item){
     inventory.push_back(item);
 }
 
-Item* Character::removeItem(const std::string& itemName) {
+std::shared_ptr<Item> Character::removeItem(const std::string& itemName) {
     for (auto it = inventory.begin(); it != inventory.end(); ++it) {
         if ((*it)->getName() == itemName) {
-            Item* item = *it;
+            std::shared_ptr<Item> item = *it;
             inventory.erase(it);
             return item;
         }
@@ -22,7 +22,7 @@ Item* Character::removeItem(const std::string& itemName) {
     return nullptr;
 }
 
-Item* Character::findItem(const std::string& itemName) {
+std::shared_ptr<Item> Character::findItem(const std::string& itemName) {
     for (const auto& item : inventory) {
         if (item->getName() == itemName) {
             return item;

@@ -27,7 +27,7 @@ void Item::setUseCommand(std::shared_ptr<Command> c) {
     useCommand = c;
 }
 
-void Item::addItem(Item* item) {
+void Item::addItem(std::shared_ptr<Item> item) {
     contents.push_back(item);
 }
 
@@ -35,7 +35,7 @@ void Item::clearContents() {
     contents.clear();
 }
 
-std::vector<Item*> Item::getContents(){
+std::vector<std::shared_ptr<Item>> Item::getContents(){
     return contents;
 }
 

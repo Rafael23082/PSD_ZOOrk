@@ -7,11 +7,11 @@
 
 class Door : public Passage {
 public:
-    Door(const std::string&, const std::string&, Room*, Room*, Item*, std::shared_ptr<GameState>, bool);
+    Door(const std::string&, const std::string&, Room*, Room*, std::shared_ptr<Item>, std::shared_ptr<GameState>, bool);
 
-    static void createDoor(Room*, Room*, const std::string&, const std::string&, const std::string&, Item*, std::shared_ptr<GameState>, bool bidirectional = true, bool locked = true);
+    static void createDoor(Room*, Room*, const std::string&, const std::string&, const std::string&, std::shared_ptr<Item>, std::shared_ptr<GameState>, bool bidirectional = true, bool locked = true);
 
-    bool attemptUnlock(Item*);
+    bool attemptUnlock(std::shared_ptr<Item>);
     bool getIsDoorLocked();
     std::shared_ptr<Item> getRequiredItem();
 private:

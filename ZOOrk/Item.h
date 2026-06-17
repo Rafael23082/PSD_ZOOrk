@@ -30,11 +30,11 @@ class Item : public GameObject {
 
         void setUseCommand(std::shared_ptr<Command>);
         
-        void addItem(Item*);
+        void addItem(std::shared_ptr<Item>);
 
         void clearContents();
 
-        std::vector<Item*> getContents();
+        std::vector<std::shared_ptr<Item>> getContents();
 
         void addTag(const std::string&);
         
@@ -50,7 +50,7 @@ class Item : public GameObject {
 
     protected:
         std::shared_ptr<Command> useCommand;
-        std::vector<Item*> contents;
+        std::vector<std::shared_ptr<Item>> contents;
         std::unordered_set<std::string> tags;
         std::unordered_map<std::string, ReactionCallback> reactions;
 };

@@ -4,6 +4,7 @@
 #include "NPC.h"
 #include "Door.h"
 #include "Player.h"
+#include <memory>
 
 std::shared_ptr<Room> GameLoader::loadGame(std::shared_ptr<GameState> gameState) {
     initRooms();
@@ -177,41 +178,41 @@ void GameLoader::initPassages() {
 }
 
 void GameLoader::initItems() {
-    roomRegistry["main_entrance"]->addItem(new Item(
+    roomRegistry["main_entrance"]->addItem(std::make_shared<Item>(
         "hunter-journal",
         "A worn journal. Scrawled inside: 'Grues fear light... they never ignore meat.'",
         true
     ));
 
-    roomRegistry["main_entrance"]->addItem(new Item(
+    roomRegistry["main_entrance"]->addItem(std::make_shared<Item>(
         "varsity-jacket",
         "A track jacket belonging to 'ERIC SULLIVAN', caked in a dark residue.",
         true
     ));
 
-    auto frozen_mystery_meat = new Item(
+    auto frozen_mystery_meat = std::make_shared<Item>(
         "frozen-mystery-meat",
         "A jar of decades-old mystery meat, frozen completely rock-solid.",
         true
     );
 
-    auto freezer = new Item("freezer", "An industrial kitchen freezer covered in deep claw marks.");
+    auto freezer = std::make_shared<Item>("freezer", "An industrial kitchen freezer covered in deep claw marks.");
     freezer->addItem(frozen_mystery_meat);
     roomRegistry["cafeteria"]->addItem(freezer);
 
-    roomRegistry["cafeteria"]->addItem(new Item("pantry", "A steel storage pantry. A rhythmic tapping sounds from inside."));
-    roomRegistry["nurses_office"]->addItem(new Item("gauze", "A pristine roll of heavy sterile cotton gauze.", true));
-    roomRegistry["nurses_office"]->addItem(new Item("medical-report", "An old clipboard reading: 'The darkness moved.'"));
+    roomRegistry["cafeteria"]->addItem(std::make_shared<Item>("pantry", "A steel storage pantry. A rhythmic tapping sounds from inside."));
+    roomRegistry["nurses_office"]->addItem(std::make_shared<Item>("gauze", "A pristine roll of heavy sterile cotton gauze.", true));
+    roomRegistry["nurses_office"]->addItem(std::make_shared<Item>("medical-report", "An old clipboard reading: 'The darkness moved.'"));
 
-    Item* fuse = new Item("fuse", "A heavy-duty industrial fuse.", true);
-    Item* toolbox = new Item("toolbox", "A steel toolbox with a rusted latch.");
+    std::shared_ptr<Item> fuse = std::make_shared<Item>("fuse", "A heavy-duty industrial fuse.", true);
+    std::shared_ptr<Item> toolbox = std::make_shared<Item>("toolbox", "A steel toolbox with a rusted latch.");
     toolbox->addItem(fuse);
     roomRegistry["janitors_closet"]->addItem(toolbox);
 
-    roomRegistry["gymnasium"]->addItem(new Item("rope", "A coiled bundle of heavy utility rope.", true));
-    roomRegistry["gymnasium"]->addItem(new Item("hunter-backpack", "A torn bag containing a note: 'Flashlights fail down there. Use UV.'"));
+    roomRegistry["gymnasium"]->addItem(std::make_shared<Item>("rope", "A coiled bundle of heavy utility rope.", true));
+    roomRegistry["gymnasium"]->addItem(std::make_shared<Item>("hunter-backpack", "A torn bag containing a note: 'Flashlights fail down there. Use UV.'"));
 
-    auto microwave = new Item("microwave", "An industrial microwave unit. It currently lacks power.");
+    auto microwave = std::make_shared<Item>("microwave", "An industrial microwave unit. It currently lacks power.");
 
     microwave->registerReaction("frozen-mystery-meat", [](GameState& gameState, Player* player) {
         if (!gameState.powerRestored) {
@@ -222,7 +223,7 @@ void GameLoader::initItems() {
 
         player->removeItem("frozen-mystery-meat");
         
-        Item* thawedMeat = new Item("thawed-meat", "Vaguely warm, dripping, and highly aromatic bait.", true);
+        std::shared_ptr<Item> thawedMeat = std::make_shared<Item>("thawed-meat", "Vaguely warm, dripping, and highly aromatic bait.", true);
         player->addItem(thawedMeat);
         
         std::cout << "You place the frozen mystery meat inside the microwave and start it.\n"
@@ -231,24 +232,24 @@ void GameLoader::initItems() {
     });
 
     roomRegistry["teachers_lounge"]->addItem(microwave);
-    roomRegistry["trophy_room"]->addItem(new Item("newspaper-clipping", "A clipping from April 1998: 'SEARCH CONTINUES FOR MISSING TRACK TEAM.'"));
+    roomRegistry["trophy_room"]->addItem(std::make_shared<Item>("newspaper-clipping", "A clipping from April 1998: 'SEARCH CONTINUES FOR MISSING TRACK TEAM.'"));
 
-    auto trophyCup = new Item("silver-trophy", "A dented silver trophy. Something rattles loudly inside.");
-    Item* keycard = new Item("keycard", "A faculty keycard stained with dark, dry fluids.", true);
+    auto trophyCup = std::make_shared<Item>("silver-trophy", "A dented silver trophy. Something rattles loudly inside.");
+    std::shared_ptr<Item> keycard = std::make_shared<Item>("keycard", "A faculty keycard stained with dark, dry fluids.", true);
     trophyCup->addItem(keycard);
     roomRegistry["trophy_room"]->addItem(trophyCup);
 
-    roomRegistry["library"]->addItem(new Item("chemistry-textbook", "A textbook detailing explosive thermite formulations.", true));
-    roomRegistry["library"]->addItem(new Item("yearbook", "The 1998 school yearbook. Several portraits are defaced.", true));
+    roomRegistry["library"]->addItem(std::make_shared<Item>("chemistry-textbook", "A textbook detailing explosive thermite formulations.", true));
+    roomRegistry["library"]->addItem(std::make_shared<Item>("yearbook", "The 1998 school yearbook. Several portraits are defaced.", true));
 
-    Item* magnesium = new Item("magnesium", "A glass jar filled with dangerous, highly reactive magnesium powder.", true);
-    auto safe = new Item("safe", "A digital wall safe concealed behind a collapsed shelf. It requires a code.");
+    std::shared_ptr<Item> magnesium = std::make_shared<Item>("magnesium", "A glass jar filled with dangerous, highly reactive magnesium powder.", true);
+    auto safe = std::make_shared<Item>("safe", "A digital wall safe concealed behind a collapsed shelf. It requires a code.");
     safe->addItem(magnesium);
     roomRegistry["library"]->addItem(safe);
 
-    roomRegistry["computer_lab"]->addItem(new Item("floppy-disk", "A vintage 3.5\" disk marked 'Security Record Overrides'.", true));
+    roomRegistry["computer_lab"]->addItem(std::make_shared<Item>("floppy-disk", "A vintage 3.5\" disk marked 'Security Record Overrides'.", true));
 
-    auto server = new Item("server", "An old mainframe terminal rack with an integrated floppy drive.");
+    auto server = std::make_shared<Item>("server", "An old mainframe terminal rack with an integrated floppy drive.");
 
     server->registerReaction("floppy-disk", [](GameState& gameState, Player* player) {
         if (!gameState.powerRestored) {
@@ -266,24 +267,24 @@ void GameLoader::initItems() {
 
     roomRegistry["computer_lab"]->addItem(server);
 
-    auto fusebox = new Item("fusebox", "The main electrical fuse grid panel.");
+    auto fusebox = std::make_shared<Item>("fusebox", "The main electrical fuse grid panel.");
     fusebox->registerReaction("fuse", [](GameState& gameState, Player* player) {
         gameState.powerRestored = true;
         player->removeItem("fuse");
         std::cout << "You insert the fuse into the fusebox.\nThe building hums to life.\n\n";
     });
     roomRegistry["boiler_room"]->addItem(fusebox);
-    roomRegistry["boiler_room"]->addItem(new Item("graffiti", "Scribbled words reading: 'IT LIVES BELOW'"));
+    roomRegistry["boiler_room"]->addItem(std::make_shared<Item>("graffiti", "Scribbled words reading: 'IT LIVES BELOW'"));
 
-    roomRegistry["student_records"]->addItem(new Item("missing-person-files", "Stacks of missing persons folders spanning decades."));
-    roomRegistry["student_records"]->addItem(new Item("principal-note", "A note from Miller: 'Sealing it below didn't save us.'"));
-    roomRegistry["student_records"]->addItem(new Item("evacuation-report", "An April 1998 order: 'Seal all underground access points.'"));
-    roomRegistry["student_records"]->addItem(new Item("maintenance-map", "A blueprint showing a functional hidden route out of Detention."));
+    roomRegistry["student_records"]->addItem(std::make_shared<Item>("missing-person-files", "Stacks of missing persons folders spanning decades."));
+    roomRegistry["student_records"]->addItem(std::make_shared<Item>("principal-note", "A note from Miller: 'Sealing it below didn't save us.'"));
+    roomRegistry["student_records"]->addItem(std::make_shared<Item>("evacuation-report", "An April 1998 order: 'Seal all underground access points.'"));
+    roomRegistry["student_records"]->addItem(std::make_shared<Item>("maintenance-map", "A blueprint showing a functional hidden route out of Detention."));
 
-    roomRegistry["science_lab"]->addItem(new Item("chalkboard", "Dusty instructions: 'LIGHT + HEAT + BAIT. SYNTHESIZE AT BENCH.'"));
-    roomRegistry["science_lab"]->addItem(new Item("burned-notes", "Scraps of parchment reading: 'The creature always comes for meat.'"));
+    roomRegistry["science_lab"]->addItem(std::make_shared<Item>("chalkboard", "Dusty instructions: 'LIGHT + HEAT + BAIT. SYNTHESIZE AT BENCH.'"));
+    roomRegistry["science_lab"]->addItem(std::make_shared<Item>("burned-notes", "Scraps of parchment reading: 'The creature always comes for meat.'"));
 
-    auto synthesisBench = new Item("synthesis-bench", "A chemistry station containing mixing tracks.");
+    auto synthesisBench = std::make_shared<Item>("synthesis-bench", "A chemistry station containing mixing tracks.");
 
     auto checkSynthesisFormula = [](GameState& gameState, Player* player) {
         if (gameState.magnesiumReady && gameState.solventReady && gameState.meatReady) {
@@ -297,7 +298,7 @@ void GameLoader::initItems() {
             player->removeItem("solvent");
             player->removeItem("thawed-meat");
 
-            Item* thermiteBait = new Item("thermite-bait", "A volatile chemical payload wrapped in pungent meat.", true);
+            std::shared_ptr<Item> thermiteBait = std::make_shared<Item>("thermite-bait", "A volatile chemical payload wrapped in pungent meat.", true);
             player->addItem(thermiteBait);
             gameState.trapCrafted = true;
         } else {
@@ -337,16 +338,16 @@ void GameLoader::initItems() {
 
     roomRegistry["science_lab"]->addItem(synthesisBench);
 
-    auto chemicalCage = new Item("chemical-cage", "An electronic containment locker wrapped in wire mesh.");
-    Item* solvent = new Item("solvent", "A volatile bottle of industrial chemical stabilizing solvent.", true);
+    auto chemicalCage = std::make_shared<Item>("chemical-cage", "An electronic containment locker wrapped in wire mesh.");
+    std::shared_ptr<Item> solvent = std::make_shared<Item>("solvent", "A volatile bottle of industrial chemical stabilizing solvent.", true);
     chemicalCage->addItem(solvent);
     roomRegistry["chem_storage"]->addItem(chemicalCage);
 
-    roomRegistry["principals_office"]->addItem(new Item("lighter", "A vintage metal Zippo lighter. Filled and functional.", true));
-    roomRegistry["principals_office"]->addItem(new Item("tape-recorder", "A tape deck holding a final warning message: 'Run.'"));
+    roomRegistry["principals_office"]->addItem(std::make_shared<Item>("lighter", "A vintage metal Zippo lighter. Filled and functional.", true));
+    roomRegistry["principals_office"]->addItem(std::make_shared<Item>("tape-recorder", "A tape deck holding a final warning message: 'Run.'"));
 
-    roomRegistry["detention_room"]->addItem(new Item("graffiti", "Desks carved with chilling names: 'ERIC WAS HERE', 'DON'T GO BELOW'."));
-    roomRegistry["detention_room"]->addItem(new Item("utility-chute", "An open utility chute plunging straight down into the shadows."));
+    roomRegistry["detention_room"]->addItem(std::make_shared<Item>("graffiti", "Desks carved with chilling names: 'ERIC WAS HERE', 'DON'T GO BELOW'."));
+    roomRegistry["detention_room"]->addItem(std::make_shared<Item>("utility-chute", "An open utility chute plunging straight down into the shadows."));
 }
 
 void GameLoader::initNPCs() {
@@ -372,7 +373,7 @@ void GameLoader::initNPCs() {
 }
 
 void GameLoader::initDoors(std::shared_ptr<GameState> gameState) {
-    Item* keycard = new Item("keycard", "A faculty keycard stained with dark, dry fluids.", true);
+    std::shared_ptr<Item> keycard = std::make_shared<Item>("keycard", "A faculty keycard stained with dark, dry fluids.", true);
 
     Door::createDoor(roomRegistry["gymnasium"].get(), roomRegistry["teachers_lounge"].get(), "east", "Reinforced electronic staff door", "A reinforced electronic staff door.", keycard, gameState);
     Door::createDoor(roomRegistry["science_lab"].get(), roomRegistry["chem_storage"].get(), "west", "Reinforced chemical cage door", "A reinforced chemical cage door with electronic locking mechanisms.", keycard, gameState);

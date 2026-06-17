@@ -25,6 +25,8 @@ private:
     Player *player;
     std::shared_ptr<GameState> gameState;
 
+    bool validateArguments(std::vector<std::string> args, std::string prompt);
+
     void handleGoCommand(std::vector<std::string>);
 
     void handleLookCommand(std::vector<std::string>);
