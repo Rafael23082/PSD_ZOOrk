@@ -6,6 +6,8 @@
 #include "Player.h"
 #include <memory>
 #include "EquippableItem.h"
+#include "ContainerItem.h"
+#include "InteractiveDevice.h"
 
 std::shared_ptr<Room> GameLoader::loadGame(std::shared_ptr<GameState> gameState) {
     initRooms();
@@ -198,7 +200,7 @@ void GameLoader::initItems() {
         true
     );
 
-    auto freezer = std::make_shared<Item>("freezer", "An industrial kitchen freezer covered in deep claw marks.");
+    auto freezer = std::make_shared<ContainerItem>("freezer", "An industrial kitchen freezer covered in deep claw marks.");
     freezer->addItem(frozen_mystery_meat);
     roomRegistry["cafeteria"]->addItem(freezer);
 
@@ -206,15 +208,15 @@ void GameLoader::initItems() {
     roomRegistry["nurses_office"]->addItem(std::make_shared<Item>("gauze", "A pristine roll of heavy sterile cotton gauze.", true));
     roomRegistry["nurses_office"]->addItem(std::make_shared<Item>("medical-report", "An old clipboard reading: 'The darkness moved.'"));
 
-    std::shared_ptr<Item> fuse = std::make_shared<Item>("fuse", "A heavy-duty industrial fuse.", true);
-    std::shared_ptr<Item> toolbox = std::make_shared<Item>("toolbox", "A steel toolbox with a rusted latch.");
+    auto fuse = std::make_shared<Item>("fuse", "A heavy-duty industrial fuse.", true);
+    auto toolbox = std::make_shared<ContainerItem>("toolbox", "A steel toolbox with a rusted latch.");
     toolbox->addItem(fuse);
     roomRegistry["janitors_closet"]->addItem(toolbox);
 
     roomRegistry["gymnasium"]->addItem(std::make_shared<Item>("rope", "A coiled bundle of heavy utility rope.", true));
     roomRegistry["gymnasium"]->addItem(std::make_shared<Item>("hunter-backpack", "A torn bag containing a note: 'Flashlights fail down there. Use UV.'"));
 
-    auto microwave = std::make_shared<Item>("microwave", "An industrial microwave unit. It currently lacks power.");
+    auto microwave = std::make_shared<InteractiveDevice>("microwave", "An industrial microwave unit. It currently lacks power.");
 
     microwave->registerReaction("frozen-mystery-meat", [](GameState& gameState, Player* player) {
         if (!gameState.powerRestored) {
@@ -236,8 +238,8 @@ void GameLoader::initItems() {
     roomRegistry["teachers_lounge"]->addItem(microwave);
     roomRegistry["trophy_room"]->addItem(std::make_shared<Item>("newspaper-clipping", "A clipping from April 1998: 'SEARCH CONTINUES FOR MISSING TRACK TEAM.'"));
 
-    auto trophyCup = std::make_shared<Item>("silver-trophy", "A dented silver trophy. Something rattles loudly inside.");
-    std::shared_ptr<Item> keycard = std::make_shared<Item>("keycard", "A faculty keycard stained with dark, dry fluids.", true);
+    auto trophyCup = std::make_shared<ContainerItem>("silver-trophy", "A dented silver trophy. Something rattles loudly inside.");
+    auto keycard = std::make_shared<Item>("keycard", "A faculty keycard stained with dark, dry fluids.", true);
     trophyCup->addItem(keycard);
     roomRegistry["trophy_room"]->addItem(trophyCup);
 
@@ -253,14 +255,14 @@ void GameLoader::initItems() {
     );
     roomRegistry["library"]->addItem(featherCape);
 
-    std::shared_ptr<Item> magnesium = std::make_shared<Item>("magnesium", "A glass jar filled with dangerous, highly reactive magnesium powder.", true);
-    auto safe = std::make_shared<Item>("safe", "A digital wall safe concealed behind a collapsed shelf. It requires a code.");
+    auto magnesium = std::make_shared<Item>("magnesium", "A glass jar filled with dangerous, highly reactive magnesium powder.", true);
+    auto safe = std::make_shared<ContainerItem>("safe", "A digital wall safe concealed behind a collapsed shelf. It requires a code.");
     safe->addItem(magnesium);
     roomRegistry["library"]->addItem(safe);
 
     roomRegistry["computer_lab"]->addItem(std::make_shared<Item>("floppy-disk", "A vintage 3.5\" disk marked 'Security Record Overrides'.", true));
 
-    auto server = std::make_shared<Item>("server", "An old mainframe terminal rack with an integrated floppy drive.");
+    auto server = std::make_shared<InteractiveDevice>("server", "An old mainframe terminal rack with an integrated floppy drive.");
 
     server->registerReaction("floppy-disk", [](GameState& gameState, Player* player) {
         if (!gameState.powerRestored) {
@@ -278,7 +280,7 @@ void GameLoader::initItems() {
 
     roomRegistry["computer_lab"]->addItem(server);
 
-    auto fusebox = std::make_shared<Item>("fusebox", "The main electrical fuse grid panel.");
+    auto fusebox = std::make_shared<InteractiveDevice>("fusebox", "The main electrical fuse grid panel.");
     fusebox->registerReaction("fuse", [](GameState& gameState, Player* player) {
         gameState.powerRestored = true;
         player->removeItem("fuse");
@@ -295,7 +297,7 @@ void GameLoader::initItems() {
     roomRegistry["science_lab"]->addItem(std::make_shared<Item>("chalkboard", "Dusty instructions: 'LIGHT + HEAT + BAIT. SYNTHESIZE AT BENCH.'"));
     roomRegistry["science_lab"]->addItem(std::make_shared<Item>("burned-notes", "Scraps of parchment reading: 'The creature always comes for meat.'"));
 
-    auto synthesisBench = std::make_shared<Item>("synthesis-bench", "A chemistry station containing mixing tracks.");
+    auto synthesisBench = std::make_shared<InteractiveDevice>("synthesis-bench", "A chemistry station containing mixing tracks.");
 
     auto checkSynthesisFormula = [](GameState& gameState, Player* player) {
         if (gameState.magnesiumReady && gameState.solventReady && gameState.meatReady) {
@@ -317,9 +319,9 @@ void GameLoader::initItems() {
         }
     };
 
-    synthesisBench->registerReaction("magnesium", [checkSynthesisFormula](GameState& gameState, Player* player) {
+    synthesisBench->registerReaction("magnesium", [&checkSynthesisFormula](GameState& gameState, Player* player) {
         if (gameState.magnesiumReady) {
-            std::cout << "You've already prepared the magnesium powder on the bench.\n\n";
+            std::cout << "You've already prepared the magnesium powder on the bench.\n";
             return;
         }
         gameState.magnesiumReady = true;
@@ -327,9 +329,9 @@ void GameLoader::initItems() {
         checkSynthesisFormula(gameState, player);
     });
 
-    synthesisBench->registerReaction("solvent", [checkSynthesisFormula](GameState& gameState, Player* player) {
+    synthesisBench->registerReaction("solvent", [&checkSynthesisFormula](GameState& gameState, Player* player) {
         if (gameState.solventReady) {
-            std::cout << "The volatile solvent container is already prepared on the bench.\n\n";
+            std::cout << "The volatile solvent container is already prepared on the bench.\n";
             return;
         }
         gameState.solventReady = true;
@@ -337,9 +339,9 @@ void GameLoader::initItems() {
         checkSynthesisFormula(gameState, player);
     });
 
-    synthesisBench->registerReaction("thawed-meat", [checkSynthesisFormula](GameState& gameState, Player* player) {
+    synthesisBench->registerReaction("thawed-meat", [&checkSynthesisFormula](GameState& gameState, Player* player) {
         if (gameState.meatReady) {
-            std::cout << "The thawed meat portion is already prepared on the mixing tray.\n\n";
+            std::cout << "The thawed meat portion is already prepared on the mixing tray.\n";
             return;
         }
         gameState.meatReady = true;
@@ -349,8 +351,8 @@ void GameLoader::initItems() {
 
     roomRegistry["science_lab"]->addItem(synthesisBench);
 
-    auto chemicalCage = std::make_shared<Item>("chemical-cage", "An electronic containment locker wrapped in wire mesh.");
-    std::shared_ptr<Item> solvent = std::make_shared<Item>("solvent", "A volatile bottle of industrial chemical stabilizing solvent.", true);
+    auto chemicalCage = std::make_shared<ContainerItem>("chemical-cage", "An electronic containment locker wrapped in wire mesh.");
+    auto solvent = std::make_shared<Item>("solvent", "A volatile bottle of industrial chemical stabilizing solvent.", true);
     chemicalCage->addItem(solvent);
     roomRegistry["chem_storage"]->addItem(chemicalCage);
 
@@ -358,7 +360,7 @@ void GameLoader::initItems() {
         "lighter", 
         "A vintage metal Zippo lighter. Filled and functional.",
         StatusEffect::EffectType::ILLUMINATING,
-        "You flick open the Zippo and tuck it securely into your breast pocket.",
+         "You flick open the Zippo and strike the wheel. A steady flame springs to life, casting warm light through the darkness.",
         "You slide the cool metal casing of the lighter back out of your pocket."
     );
 

@@ -10,6 +10,8 @@
 #include <memory>
 #include "NPC.h"
 #include "EquippableItem.h"
+#include "ContainerItem.h"
+#include "InteractiveDevice.h"
 
 ZOOrkEngine::ZOOrkEngine(std::shared_ptr<Room> start, std::shared_ptr<GameState> gameState) {
     player = Player::instance();
@@ -224,25 +226,29 @@ void ZOOrkEngine::handleSearchCommand(std::vector<std::string> arguments){
     std::shared_ptr<Item> item = currentRoom->getItem(target);
 
     if (item != nullptr){
-        
-        std::vector<std::shared_ptr<Item>> items = item->getContents();
+        auto container = std::dynamic_pointer_cast<ContainerItem>(item);
+        if (container == nullptr) {
+            std::cout << "The " << item->getName() << " cannot hold anything inside it.\n\n";
+            return;
+        }
+        std::vector<std::shared_ptr<Item>> items = container->getContents();
         if (items.empty()) {
-            std::cout << "There is nothing inside the " << item->getName() << ".\n";
+            std::cout << "There is nothing inside the " << container->getName() << ".\n";
         } else {
-            if (item->getName() == "safe"){
+            if (container->getName() == "safe"){
                 if (!gameState->safePasswordKnown) {
                     std::cout << "The safe is locked tightly by an electronic keypad. You don't know the combination.\n\n";
                     return;
                 }
                 std::cout << "Recalling the code '7392' from the server logs, you punch the numbers into the keypad.\n";
             }
-            std::cout << "Inside the " << item->getName() << " you find:\n";
+            std::cout << "Inside the " << container->getName() << " you find:\n";
 
             for (std::shared_ptr<Item> containedItem : items) {
                 std::cout << "  - " << containedItem->getName() << "\n";
                 currentRoom->addItem(containedItem);
             }
-            item->clearContents();
+            container->clearContents();
         }
     }else{
         std::cout << "You don't see a " << target << " here." << "\n";
@@ -370,19 +376,27 @@ void ZOOrkEngine::handleUseCommand(std::vector<std::string> arguments) {
 
     Room* currentRoom = player->getCurrentRoom();
 
-    if (currentRoom->getName() == "grue_lair" && targetName == "grue") {
+    if (targetName == "grue"){
         handleGrueInteraction(itemName);
         return;
     }
 
     std::shared_ptr<Item> target = currentRoom->getItem(targetName);
+    
     if (!target) {
         std::cout << "There is no " << targetName << " here.\n\n";
         return;
     }
 
-    if (target->canReactWith(itemName)) {
-        target->react(itemName, *gameState, player);
+    auto targetItem = std::dynamic_pointer_cast<InteractiveDevice>(target);
+    if (!targetItem) {
+        std::cout << "The " << target->getName()
+                << " doesn't seem to be something you can interact with.\n\n";
+        return;
+    }
+
+    if (targetItem->canReactWith(itemName)) {
+        targetItem->react(itemName, *gameState, player);        
     } else {
         std::cout << "Nothing happens. Using the " << itemName 
                   << " on the " << targetName << " doesn't seem to work.\n\n";
@@ -402,14 +416,10 @@ void ZOOrkEngine::handleEquipCommand(std::vector<std::string> arguments) {
         return;
     }
 
-    if (!item->isEquippable()) {
-        std::cout << "You can't hold the " << itemName << " ready. It's better left in your pack.\n\n";
-        return;
-    }
-
     auto equippableItem = std::dynamic_pointer_cast<EquippableItem>(item);
+
     if (!equippableItem) {
-        std::cout << "The " << itemName << " cannot be equipped.\n\n";
+        std::cout << "You can't hold the " << itemName << " ready. It's better left in your pack.\n\n";
         return;
     }
 

@@ -28,27 +28,14 @@ class Item : public GameObject {
 
         virtual void use();
         void setUseCommand(std::shared_ptr<Command>);
-        
-        void addItem(std::shared_ptr<Item>);
-        void clearContents();
-        std::vector<std::shared_ptr<Item>> getContents();
-
         bool isTakeable();
-        bool isEquippable();
-
-        void registerReaction(const std::string&, ReactionCallback);
-        bool canReactWith(const std::string&);
-        void react(const std::string&, GameState&, Player*);
 
         void setTakeGuard(std::function<bool(Player*)> guard);
         bool canPlayerTake(Player* player);
 
     protected:
         std::shared_ptr<Command> useCommand;
-        std::vector<std::shared_ptr<Item>> contents;
-        std::unordered_map<std::string, ReactionCallback> reactions;
         bool takeable;
-        bool equippable;
         std::function<bool(Player*)> takeGuard = nullptr;
 };
 
