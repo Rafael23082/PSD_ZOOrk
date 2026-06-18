@@ -6,7 +6,7 @@
 
 class EquippableItem : public Item {
     public:
-        EquippableItem(const std::string &n, const std::string &d, StatusEffect::EffectType effect, std::string eText, std::string uText);
+        EquippableItem(const std::string &n, const std::string &d, StatusEffect effect, std::string eText, std::string uText);
 
         bool isEquipped();
         void setEquipped(bool status);
@@ -15,7 +15,7 @@ class EquippableItem : public Item {
         virtual void unequip(GameState& gameState, Player* player);
 
     protected:
-        StatusEffect::EffectType grantedEffect;
+        StatusEffect grantedEffect;
         std::string equipText;
         std::string unequipText;
         bool currentlyEquipped;

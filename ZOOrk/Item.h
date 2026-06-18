@@ -15,7 +15,6 @@
 #include <functional>
 #include "GameState.h"
 #include "Character.h"
-#include <functional>
 
 class Player;
 

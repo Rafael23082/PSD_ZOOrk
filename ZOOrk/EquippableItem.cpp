@@ -2,7 +2,7 @@
 #include "Player.h"
 #include <utility>
 
-EquippableItem::EquippableItem(const std::string &n, const std::string &d, StatusEffect::EffectType effect, std::string eText, std::string uText): Item(n, d, true, true), grantedEffect(effect), equipText(std::move(eText)), unequipText(std::move(uText)), currentlyEquipped(false) {}
+EquippableItem::EquippableItem(const std::string &n, const std::string &d, StatusEffect effect, std::string eText, std::string uText): Item(n, d, true, true), grantedEffect(effect), equipText(std::move(eText)), unequipText(std::move(uText)), currentlyEquipped(false) {}
 
 bool EquippableItem::isEquipped() { 
     return currentlyEquipped; 

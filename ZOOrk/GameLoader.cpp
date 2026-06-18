@@ -249,7 +249,7 @@ void GameLoader::initItems() {
     auto featherCape = std::make_shared<EquippableItem>(
         "feather-cape",
         "A shimmering cloak of iridescent feathers that feels completely weightless.",
-        StatusEffect::EffectType::FLYING,
+        StatusEffect::FLYING,
         "You drape the cape over your shoulders. Gravity loses its grip on you as your feet lift off the floor!",
         "You unfasten the cape. Gravity reasserts itself, bringing you gently back down to solid ground."
     );
@@ -325,7 +325,7 @@ void GameLoader::initItems() {
             return;
         }
         gameState.magnesiumReady = true;
-        std::cout << "You measure out the fine gray magnesium powder and arrange it on the bench.\n\n";
+        std::cout << "You measure out the fine gray magnesium powder and arrange it on the bench.\n";
         checkSynthesisFormula(gameState, player);
     });
 
@@ -335,7 +335,7 @@ void GameLoader::initItems() {
             return;
         }
         gameState.solventReady = true;
-        std::cout << "You carefully set down the volatile industrial solvent on the workstation.\n\n";
+        std::cout << "You carefully set down the volatile industrial solvent on the workstation.\n";
         checkSynthesisFormula(gameState, player);
     });
 
@@ -345,7 +345,7 @@ void GameLoader::initItems() {
             return;
         }
         gameState.meatReady = true;
-        std::cout << "You lay the dripping, highly aromatic thawed mystery meat onto the central glass tray.\n\n";
+        std::cout << "You lay the dripping, highly aromatic thawed mystery meat onto the central glass tray.\n";
         checkSynthesisFormula(gameState, player);
     });
 
@@ -359,13 +359,13 @@ void GameLoader::initItems() {
     auto lighter = std::make_shared<EquippableItem>(
         "lighter", 
         "A vintage metal Zippo lighter. Filled and functional.",
-        StatusEffect::EffectType::ILLUMINATING,
+        StatusEffect::ILLUMINATING,
          "You flick open the Zippo and strike the wheel. A steady flame springs to life, casting warm light through the darkness.",
         "You slide the cool metal casing of the lighter back out of your pocket."
     );
 
     lighter->setTakeGuard([](Player* player) {
-        if (!player->hasStatusEffect(StatusEffect::EffectType::FLYING)) {
+        if (!player->hasStatusEffect(StatusEffect::FLYING)) {
             std::cout << "The vintage lighter is resting on the oak desk hovering near the ceiling skylight.\n"
                     << "You jump from the floor, but it's completely out of physical reach. You need to fly up.\n\n";
             return false;
@@ -378,6 +378,50 @@ void GameLoader::initItems() {
 
     roomRegistry["detention_room"]->addItem(std::make_shared<Item>("graffiti", "Desks carved with chilling names: 'ERIC WAS HERE', 'DON'T GO BELOW'."));
     roomRegistry["detention_room"]->addItem(std::make_shared<Item>("utility-chute", "An open utility chute plunging straight down into the shadows."));
+
+    auto grue = std::make_shared<InteractiveDevice>("grue", "A shifting, terrifying mass of pure shadow lurking in the corners.");
+
+    grue->registerReaction("thawed-meat", [](GameState& gameState, Player* player) {
+        std::cout << "You toss the raw thawed meat toward the shadows. The Grue snaps it up instantly,\n"
+                << "swallowing it in one bite. It licks its jaws and turns back to you, still hungry.\n"
+                << "It didn't do anything to stop it. You need something more dangerous than just food.\n\n";
+    });
+
+    grue->registerReaction("thermite-bait", [](GameState& gameState, Player* player) {
+        std::cout << "Keeping your light source raised high with one hand, you use your free hand\n"
+                << "to hurl the heavy, foul-smelling thermite-bait directly at the mass of shadows.\n\n"
+                << "The Grue freezes. Its multi-faceted eyes track the scent of the meat through the air.\n"
+                << "With a horrific tearing sound, it lunges forward and begins greedily snapping\n"
+                << "its jaws around the chemical-soaked payload, completely distracted!\n\n"
+                << "==> The Grue is distracted! The bait is exposed! You need to IGNITE it!\n\n";
+
+        gameState.grueBaited = true;
+        player->removeItem("thermite-bait");
+    });
+
+    grue->registerReaction("lighter", [](GameState& gameState, Player* player) {
+        if (!gameState.grueBaited) {
+            std::cout << "You try to approach the entity with just your lighter, but it lashes out aggressively,\n"
+                    << "forcing you back into the defensive perimeter of your light. It's moving too fast.\n"
+                    << "You need to distract it with something first!\n\n";
+            return;
+        }
+
+        std::cout << "You step forward, extending the vintage Zippo toward the feast.\n"
+                << "The open flame touches the exposed chemical slurry sticking out of the meat.\n\n"
+                << "Instantly, the magnesium catches. A blinding, roaring pillar of white-hot\n"
+                << "chemical fury erupts in the center of the subterranean room, burning at thousands\n"
+                << "of degrees. \n\n"
+                << "The Grue screeches a deafening, metallic wail as the shadows are permanently\n"
+                << "vaporized by the intense heat and light. The oppressive weight lifts from the air.\n"
+                << "The school is finally safe.\n"
+                << "======================================================================\n"
+                << "            CONGRATULATIONS! YOU HAVE ESCAPED THE DARKNESS!            \n"
+                << "======================================================================\n\n";
+
+        gameState.gameOver = true; 
+    });
+    roomRegistry["grue_lair"]->addItem(grue);
 }
 
 void GameLoader::initNPCs() {

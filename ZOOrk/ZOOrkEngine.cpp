@@ -21,7 +21,7 @@ ZOOrkEngine::ZOOrkEngine(std::shared_ptr<Room> start, std::shared_ptr<GameState>
 }
 
 void ZOOrkEngine::run() {
-    while (!gameOver) {
+    while (!gameState->gameOver) {
         std::cout << "> ";
 
         std::string input;
@@ -101,7 +101,7 @@ void ZOOrkEngine::handleGoCommand(std::vector<std::string> arguments) {
 
     Room* nextRoom = passage->getTo();
     if (nextRoom->getName() == "dark_crawlspace" || nextRoom->getName() == "grue_lair") {
-        if (!player->hasStatusEffect(StatusEffect::EffectType::ILLUMINATING)) {
+        if (!player->hasStatusEffect(StatusEffect::ILLUMINATING)) {
             triggerLoss("darkness");
             return;
         }
@@ -311,54 +311,6 @@ void ZOOrkEngine::handleAskCommand(std::vector<std::string> arguments){
     std::cout << response << "\n\n";
 }
 
-void ZOOrkEngine::handleGrueInteraction(const std::string& itemName) {
-    if (itemName == "thawed-meat") {
-        std::cout << "You toss the raw thawed meat toward the shadows. The Grue snaps it up instantly,\n"
-                  << "swallowing it in one bite. It licks its jaws and turns back to you, still hungry.\n"
-                  << "It didn't do anything to stop it. You need something more dangerous than just food.\n\n";
-        return;
-    }
-    
-    if (itemName == "thermite-bait") {
-        std::cout << "Keeping your light source raised high with one hand, you use your free hand\n"
-                  << "to hurl the heavy, foul-smelling thermite-bait directly at the mass of shadows.\n\n"
-                  << "The Grue freezes. Its multi-faceted eyes track the scent of the meat through the air.\n"
-                  << "With a horrific tearing sound, it lunges forward and begins greedily snapping\n"
-                  << "its jaws around the chemical-soaked payload, completely distracted!\n\n"
-                  << "==> The Grue is distracted! The bait is exposed! You need to IGNITE it!\n\n";
-
-        gameState->grueBaited = true;
-        player->removeItem("thermite-bait");
-        return;
-    }
-    
-    if (itemName == "lighter") {
-        if (!gameState->grueBaited) {
-            std::cout << "You try to approach the entity with just your lighter, but it lashes out aggressively,\n"
-                      << "forcing you back into the defensive perimeter of your light. It's moving too fast.\n"
-                      << "You need to distract it with something first!\n\n";
-            return;
-        }
-
-        std::cout << "You step forward, extending the vintage Zippo toward the feast.\n"
-                  << "The open flame touches the exposed chemical slurry sticking out of the meat.\n\n"
-                  << "Instantly, the magnesium catches. A blinding, roaring pillar of white-hot\n"
-                  << "chemical fury erupts in the center of the subterranean room, burning at thousands\n"
-                  << "of degrees. \n\n"
-                  << "The Grue screeches a deafening, metallic wail as the shadows are permanently\n"
-                  << "vaporized by the intense heat and light. The oppressive weight lifts from the air.\n"
-                  << "The school is finally safe.\n"
-                  << "======================================================================\n"
-                  << "            CONGRATULATIONS! YOU HAVE ESCAPED THE DARKNESS!            \n"
-                  << "======================================================================\n\n";
-
-        gameOver = true;
-        return;
-    }
-
-    std::cout << "Using the " << itemName << " on the Grue has no effect. It just growls at you.\n\n";
-}
-
 void ZOOrkEngine::handleUseCommand(std::vector<std::string> arguments) {
     if (arguments.size() < 3 || arguments[1] != "on") {
         std::cout << "Usage: use <item> on <target>\n\n";
@@ -375,11 +327,6 @@ void ZOOrkEngine::handleUseCommand(std::vector<std::string> arguments) {
     }
 
     Room* currentRoom = player->getCurrentRoom();
-
-    if (targetName == "grue"){
-        handleGrueInteraction(itemName);
-        return;
-    }
 
     std::shared_ptr<Item> target = currentRoom->getItem(targetName);
     
@@ -484,7 +431,7 @@ void ZOOrkEngine::handleHelpCommand() {
 }
 
 void ZOOrkEngine::triggerLoss(std::string cause) {
-    gameOver = true;
+    gameState->gameOver = true;
     std::cout << "\n======================================================================\n";
     
     if (cause == "darkness") {
@@ -514,7 +461,7 @@ void ZOOrkEngine::handleQuitCommand(std::vector<std::string> arguments) {
     std::string quitStr = makeLowercase(input);
 
     if (quitStr == "y" || quitStr == "yes") {
-        gameOver = true;
+        gameState->gameOver = true;
     }
 }
 

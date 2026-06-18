@@ -32,14 +32,14 @@ std::shared_ptr<Item> Character::findItem(const std::string& itemName) {
     return nullptr;
 }
 
-bool Character::hasStatusEffect(StatusEffect::EffectType type) {
+bool Character::hasStatusEffect(StatusEffect type) {
     return activeEffects.find(type) != activeEffects.end();
 }
 
-void Character::addStatusEffect(StatusEffect::EffectType type) {
+void Character::addStatusEffect(StatusEffect type) {
     activeEffects.insert(type);
 }
 
-void Character::removeStatusEffect(StatusEffect::EffectType type) {
+void Character::removeStatusEffect(StatusEffect type) {
     activeEffects.erase(type);
 }

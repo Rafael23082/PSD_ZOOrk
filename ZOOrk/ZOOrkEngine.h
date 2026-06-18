@@ -21,7 +21,6 @@ public:
     void run();
 
 private:
-    bool gameOver = false;
     Player *player;
     std::shared_ptr<GameState> gameState;
 

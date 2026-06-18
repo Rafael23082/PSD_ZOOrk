@@ -10,4 +10,5 @@ class GameState {
         bool trapCrafted = false;
 
         bool grueBaited = false;
+        bool gameOver = false;
 };
