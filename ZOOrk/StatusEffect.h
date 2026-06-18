@@ -3,5 +3,6 @@
 enum class StatusEffect {
     NONE,
     FLYING,
-    ILLUMINATING
+    ILLUMINATING,
+    FILTERED_AIR
 };

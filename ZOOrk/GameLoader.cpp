@@ -99,6 +99,7 @@ void GameLoader::initRooms() {
         "nurses_office",
         "A moth-eaten cot rests beneath a faded anatomy chart. Medical supplies lie scattered across\n"
         "the floor tiles, and a medical-report sits on an unlocked cabinet. A roll of gauze rests nearby.\n"
+        "An industrial respirator mask hangs from a wall hook beside a yellow hazardous-materials poster.\n"
         "==> EXITS: WEST to the main entrance.\n"
     );
 
@@ -207,6 +208,15 @@ void GameLoader::initItems() {
     roomRegistry["cafeteria"]->addItem(std::make_shared<Item>("pantry", "A steel storage pantry. A rhythmic tapping sounds from inside."));
     roomRegistry["nurses_office"]->addItem(std::make_shared<Item>("gauze", "A pristine roll of heavy sterile cotton gauze.", true));
     roomRegistry["nurses_office"]->addItem(std::make_shared<Item>("medical-report", "An old clipboard reading: 'The darkness moved.'"));
+
+    auto respirator = std::make_shared<EquippableItem>(
+        "respirator-mask",
+        "An industrial respirator mask with replaceable filters.",
+        StatusEffect::FILTERED_AIR,
+        "You secure the respirator over your face and tighten the straps.",
+        "You remove the respirator and take a deep breath."
+    );
+    roomRegistry["nurses_office"]->addItem(respirator);
 
     auto fuse = std::make_shared<Item>("fuse", "A heavy-duty industrial fuse.", true);
     auto toolbox = std::make_shared<ContainerItem>("toolbox", "A steel toolbox with a rusted latch.");
@@ -353,6 +363,18 @@ void GameLoader::initItems() {
 
     auto chemicalCage = std::make_shared<ContainerItem>("chemical-cage", "An electronic containment locker wrapped in wire mesh.");
     auto solvent = std::make_shared<Item>("solvent", "A volatile bottle of industrial chemical stabilizing solvent.", true);
+    solvent->setTakeGuard([](Player* player) {
+        if (!player->hasStatusEffect(StatusEffect::FILTERED_AIR)) {
+            std::cout
+                << "The bottle sits behind a cloud of toxic chemical fumes.\n"
+                << "Your eyes immediately begin watering and your lungs burn.\n"
+                << "You'll need respiratory protection before entering the vapor.\n\n";
+
+            return false;
+        }
+        return true;
+    });
+
     chemicalCage->addItem(solvent);
     roomRegistry["chem_storage"]->addItem(chemicalCage);
 
